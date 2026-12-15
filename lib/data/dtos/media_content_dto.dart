@@ -5,9 +5,9 @@ class MediaContentDto {
   final String title;
   final String director;
   final String genre;
-  final DateTime releaseDate;
+  final String releaseDate;
   final String platform;
-  final MediaType type;
+  final String type;
   final int? durationMinutes;
   final int? seasons;
   final int? episodes;
@@ -31,9 +31,9 @@ class MediaContentDto {
       title: json['title'] as String,
       director: json['director'] as String,
       genre: json['genre'] as String,
-      releaseDate: json['releaseDate'] as DateTime,
+      releaseDate: json['releaseDate'] as String,
       platform: json['platform'] as String,
-      type: json['type'] as MediaType,
+      type: json['type'] as String,
       durationMinutes: json['durationMinutes'] as int?,
       seasons: json['seasons'] as int?,
       episodes: json['episodes'] as int?,
@@ -42,14 +42,30 @@ class MediaContentDto {
 
   /// Converts the DTO into a domain entity.
   MediaContent toEntity() {
+    final MediaType mediaType;
+    if (type == 'P') {
+      mediaType = MediaType.movie;
+    } else if (type == 'S') {
+      mediaType = MediaType.series;
+    } else {
+      throw ArgumentError('Unknown media type code: $type');
+    }
+
+    final DateTime parsedReleaseDate;
+    try {
+      parsedReleaseDate = DateTime.parse(releaseDate);
+    } catch (e) {
+      throw ArgumentError('Invalid release date format: $releaseDate');
+    }
+
     return MediaContent(
       code: code,
       title: title,
       director: director,
       genre: genre,
-      releaseDate: releaseDate,
+      releaseDate: parsedReleaseDate,
       platform: platform,
-      type: type,
+      type: mediaType,
       durationMinutes: durationMinutes,
       seasons: seasons,
       episodes: episodes,
